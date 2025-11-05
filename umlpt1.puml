@@ -1,0 +1,66 @@
+@startuml
+' 稍微复杂的UML示例：在线书店核心模型
+
+' 定义包结构
+package "用户管理" {
+  class User {
+    - userId: String
+    - username: String
+    - email: String
+    + login(): boolean
+    + updateProfile(): void
+  }
+  
+  class Member extends User {
+    - membershipLevel: int
+    + getDiscount(): double
+  }
+  
+  class Guest {
+    + browseBooks(): List<Book>
+  }
+}
+
+package "商品管理" {
+  class Book {
+    - isbn: String
+    - title: String
+    - price: double
+    - stock: int
+    + getDetails(): String
+    + reduceStock(quantity: int): boolean
+  }
+  
+  class Category {
+    - categoryId: String
+    - name: String
+    + getBooks(): List<Book>
+  }
+}
+
+package "订单处理" {
+  class Order {
+    - orderId: String
+    - orderDate: Date
+    - totalAmount: double
+    + addItem(Book, int): void
+    + calculateTotal(): double
+  }
+}
+
+' 关系定义
+User "1" -- "*" Order: 发起 >
+Member --|> User: 继承
+Guest -- User: 可升级为 >
+Category "1" -- "*" Book: 包含 >
+Order "*" -- "*" Book: 包含 >
+
+' 简单交互说明
+note right of Order
+  订单创建流程：
+  1. 添加图书及数量
+  2. 计算总金额
+  3. 扣减库存
+end note
+
+@enduml

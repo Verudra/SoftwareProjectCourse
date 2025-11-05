@@ -1,0 +1,41 @@
+@startuml
+' 稍复杂的序列图：用户登录验证流程
+
+actor 用户
+participant "前端页面" as Frontend
+participant "认证服务" as AuthService
+database "用户数据库" as UserDB
+
+' 登录发起
+用户 -> Frontend: 输入账号密码并提交
+activate Frontend
+
+' 前端校验
+Frontend -> Frontend: 简单格式校验
+Frontend --> 用户: 格式错误提示（可选）
+note right of Frontend: 若格式有误则直接返回
+
+' 请求认证服务
+Frontend -> AuthService: 发送加密后的账号密码
+activate AuthService
+
+' 数据库查询
+AuthService -> UserDB: 查询用户信息
+activate UserDB
+UserDB --> AuthService: 返回用户记录（含加密密码）
+deactivate UserDB
+
+' 密码验证
+AuthService -> AuthService: 比对密码哈希
+alt 验证成功
+    AuthService --> Frontend: 返回登录令牌（Token）
+else 验证失败
+    AuthService --> Frontend: 返回错误信息
+end
+deactivate AuthService
+
+' 前端处理结果
+Frontend --> 用户: 登录成功/失败页面
+deactivate Frontend
+
+@enduml
